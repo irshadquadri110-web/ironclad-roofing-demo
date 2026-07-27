@@ -260,6 +260,74 @@ h1 em, h2 em{ font-style:italic; color:var(--gold-light); font-weight:500; }
 }
 
 /* =========================================================
+   3D Roof System (interactive)
+   ========================================================= */
+.roof3d-section{ padding-bottom:80px; }
+.roof3d{
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+.roof3d__canvas{
+  position:relative;
+  width:100%; height:320px;
+  background:radial-gradient(circle at 50% 30%, rgba(201,162,39,0.1), transparent 65%);
+}
+.roof3d__canvas canvas{ display:block; width:100% !important; height:100% !important; }
+.roof3d__loading{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-size:0.78rem; color:var(--bone-dim); letter-spacing:0.04em;
+}
+.roof3d__panel{
+  padding:22px 26px 28px; border-top:1px solid var(--slate-line);
+  min-height:88px;
+}
+.roof3d__panel strong{ display:block; font-family:var(--font-display); color:var(--gold-light); font-size:1.15rem; margin-bottom:8px; }
+.roof3d__panel p{ color:var(--bone-dim); font-size:0.92rem; max-width:560px; }
+.roof3d__hint{ font-family:var(--font-mono); font-size:0.76rem; color:var(--bone-dim); letter-spacing:0.03em; }
+.roof3d__note{ text-align:center; font-family:var(--font-mono); font-size:0.76rem; color:var(--gold); margin-top:22px; letter-spacing:0.02em; }
+
+@media (min-width:760px){
+  .roof3d__canvas{ height:440px; }
+}
+
+/* =========================================================
+   Before / After compare slider
+   ========================================================= */
+.compare{ max-width:900px; margin:0 auto 50px; }
+.compare__frame{
+  position:relative; aspect-ratio:16/9; border-radius:var(--radius); overflow:hidden;
+  border:1px solid var(--glass-border); cursor:ew-resize; touch-action:none;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,0.6);
+}
+.compare__img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; user-select:none; -webkit-user-drag:none; }
+.compare__after-wrap{ position:absolute; inset:0; overflow:hidden; clip-path:inset(0 85% 0 0); }
+.compare__after-wrap img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.compare__handle{
+  position:absolute; top:0; bottom:0; left:15%; width:0;
+  display:flex; align-items:center; justify-content:center;
+  transform:translateX(-50%);
+  cursor:ew-resize; touch-action:none;
+}
+.compare__handle::before{
+  content:''; position:absolute; top:0; bottom:0; left:50%; width:2px;
+  background:var(--gold-light); transform:translateX(-50%);
+  box-shadow:0 0 12px rgba(232,199,102,0.6);
+}
+.compare__handle svg{
+  position:relative; z-index:1; width:22px; height:22px; color:#171207;
+  background:var(--gold-light); border-radius:50%; padding:9px; box-sizing:content-box;
+  box-shadow:0 6px 18px -4px rgba(0,0,0,0.6);
+}
+.compare__label{
+  position:absolute; top:16px; font-family:var(--font-mono); font-size:0.66rem; letter-spacing:0.08em;
+  padding:6px 12px; border-radius:100px; background:rgba(10,11,13,0.6); backdrop-filter:blur(6px);
+  color:var(--bone); border:1px solid rgba(242,238,227,0.2);
+}
+.compare__label--before{ left:16px; }
+.compare__label--after{ right:16px; color:var(--gold-light); border-color:rgba(201,162,39,0.4); }
+.compare__caption{ text-align:center; font-family:var(--font-mono); font-size:0.72rem; color:var(--bone-dim); margin-top:14px; }
+
+/* =========================================================
    Trust badges strip
    ========================================================= */
 .badges{ background:var(--panel); border-bottom:1px solid var(--slate-line); padding:26px 0; }
@@ -316,8 +384,8 @@ h1 em, h2 em{ font-style:italic; color:var(--gold-light); font-weight:500; }
    Services
    ========================================================= */
 .services-grid{ display:grid; grid-template-columns:1fr; gap:20px; }
-.service-card{ padding:34px 28px; transition:transform 0.4s var(--ease), border-color 0.4s; }
-.service-card:hover{ transform:translateY(-6px); border-color:rgba(201,162,39,0.5); }
+.service-card{ padding:34px 28px; transition:transform 0.15s ease-out, border-color 0.4s; }
+.service-card:hover{ border-color:rgba(201,162,39,0.5); }
 .service-card__icon{
   width:52px; height:52px; border-radius:14px;
   background:linear-gradient(135deg, rgba(201,162,39,0.18), rgba(201,162,39,0.04));
@@ -365,7 +433,7 @@ h1 em, h2 em{ font-style:italic; color:var(--gold-light); font-weight:500; }
 .gallery-card{
   position:relative; aspect-ratio:4/3; border-radius:var(--radius-sm); overflow:hidden;
   border:1px solid var(--glass-border);
-  transition:transform 0.5s var(--ease);
+  transition:transform 0.15s ease-out;
 }
 .gallery-card img{ width:100%; height:100%; object-fit:cover; transition:transform 0.6s var(--ease); }
 .gallery-card:hover img{ transform:scale(1.06); }
@@ -457,6 +525,7 @@ h1 em, h2 em{ font-style:italic; color:var(--gold-light); font-weight:500; }
 .contact__sub{ color:var(--bone-dim); max-width:440px; margin-bottom:24px; }
 .contact__list{ display:flex; flex-direction:column; gap:10px; margin-bottom:32px; font-size:0.92rem; color:var(--bone-dim); }
 
+.contact__form-honeypot{ position:absolute; left:-9999px; opacity:0; pointer-events:none; }
 .contact__form{ padding:32px 26px; display:flex; flex-direction:column; gap:18px; }
 .form-row{ display:flex; flex-direction:column; gap:18px; }
 .contact__form label{ display:flex; flex-direction:column; gap:8px; font-size:0.8rem; color:var(--bone-dim); font-family:var(--font-mono); letter-spacing:0.03em; }

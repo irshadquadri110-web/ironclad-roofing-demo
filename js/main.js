@@ -1,3 +1,5 @@
+import { initRoof3D } from './roof3d.js';
+
 (function () {
   "use strict";
 
@@ -169,24 +171,187 @@
     });
   }
 
-  /* ---------- Contact form (demo-safe submit) ---------- */
+  /* ---------- Contact form -> real Netlify Forms submission ---------- */
   var form = document.getElementById("contactForm");
   if (form) {
+    function encode(data) {
+      return Object.keys(data)
+        .map(function (key) {
+          return encodeURIComponent(key) + "=" + encodeURIComponent(data[key]);
+        })
+        .join("&");
+    }
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var btn = form.querySelector("button[type=submit] span");
-      var original = btn ? btn.textContent : "";
-      if (btn) btn.textContent = "Request Received ✓";
-      form.querySelectorAll("input, select").forEach(function (el) {
+      var btn = document.getElementById("contactSubmitBtn");
+      var btnLabel = btn ? btn.querySelector("span") : null;
+      var note = document.getElementById("contactFormNote");
+      var original = btnLabel ? btnLabel.textContent : "";
+
+      var formData = {};
+      new FormData(form).forEach(function (value, key) {
+        formData[key] = value;
+      });
+
+      if (btnLabel) btnLabel.textContent = "Sending…";
+      form.querySelectorAll("input, select, button").forEach(function (el) {
         el.disabled = true;
       });
-      setTimeout(function () {
-        if (btn) btn.textContent = original;
-        form.querySelectorAll("input, select").forEach(function (el) {
-          el.disabled = false;
+
+      fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: encode(formData)
+      })
+        .then(function () {
+          if (btnLabel) btnLabel.textContent = "Request Received ✓";
+          if (note) note.textContent = "Thanks — a real person will call you within 1 business hour.";
+        })
+        .catch(function () {
+          if (btnLabel) btnLabel.textContent = "Try Again";
+          if (note) note.textContent = "Something went wrong sending that. Please call us directly instead.";
+        })
+        .finally(function () {
+          setTimeout(function () {
+            if (btnLabel) btnLabel.textContent = original;
+            form.querySelectorAll("input, select, button").forEach(function (el) {
+              el.disabled = false;
+            });
+            form.reset();
+          }, 3800);
         });
-        form.reset();
-      }, 3200);
     });
+  }
+
+  /* ---------- Tilt micro-interaction on cards (lightweight, CSS-driven) ---------- */
+  var tiltEls = document.querySelectorAll(".service-card, .gallery-card");
+  var supportsHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (supportsHover && !reducedMotion) {
+    tiltEls.forEach(function (el) {
+      el.style.transformStyle = "preserve-3d";
+      el.style.willChange = "transform";
+      el.addEventListener("mousemove", function (e) {
+        var rect = el.getBoundingClientRect();
+        var px = (e.clientX - rect.left) / rect.width - 0.5;
+        var py = (e.clientY - rect.top) / rect.height - 0.5;
+        var rotX = (py * -6).toFixed(2);
+        var rotY = (px * 8).toFixed(2);
+        el.style.transform =
+          "perspective(800px) rotateX(" + rotX + "deg) rotateY(" + rotY + "deg) translateY(-6px)";
+      });
+      el.addEventListener("mouseleave", function () {
+        el.style.transform = "";
+      });
+    });
+  }
+
+  /* ---------- Before / After compare slider ---------- */
+  var compareSlider = document.getElementById("compareSlider");
+  if (compareSlider) {
+    var frame = compareSlider.querySelector(".compare__frame");
+    var afterWrap = document.getElementById("compareAfterWrap");
+    var handle = document.getElementById("compareHandle");
+    var dragging = false;
+    var hasAutoPlayed = false;
+
+    function setPos(pct) {
+      pct = Math.max(4, Math.min(96, pct));
+      afterWrap.style.clipPath = "inset(0 " + (100 - pct) + "% 0 0)";
+      handle.style.left = pct + "%";
+      handle.setAttribute("aria-valuenow", Math.round(pct));
+    }
+    setPos(15);
+
+    function posFromClientX(clientX) {
+      var rect = frame.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * 100;
+    }
+
+    function startDrag(clientX) {
+      dragging = true;
+      setPos(posFromClientX(clientX));
+    }
+    function moveDrag(clientX) {
+      if (!dragging) return;
+      setPos(posFromClientX(clientX));
+    }
+    function endDrag() {
+      dragging = false;
+    }
+
+    handle.addEventListener("pointerdown", function (e) {
+      startDrag(e.clientX);
+      handle.setPointerCapture && handle.setPointerCapture(e.pointerId);
+    });
+    frame.addEventListener("pointerdown", function (e) {
+      startDrag(e.clientX);
+    });
+    window.addEventListener("pointermove", function (e) {
+      moveDrag(e.clientX);
+    });
+    window.addEventListener("pointerup", endDrag);
+
+    handle.addEventListener("keydown", function (e) {
+      var current = parseFloat(handle.style.left) || 15;
+      if (e.key === "ArrowLeft") setPos(current - 5);
+      if (e.key === "ArrowRight") setPos(current + 5);
+    });
+
+    // Auto-play a 3-second reveal the first time it scrolls into view
+    if ("IntersectionObserver" in window) {
+      var compareIO = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && !hasAutoPlayed) {
+              hasAutoPlayed = true;
+              var startTime = null;
+              var from = 15,
+                to = 68,
+                duration = 3000;
+              function tween(ts) {
+                if (!startTime) startTime = ts;
+                var t = Math.min((ts - startTime) / duration, 1);
+                var eased = 0.5 - Math.cos(t * Math.PI) / 2; // ease-in-out
+                if (!dragging) setPos(from + (to - from) * eased);
+                if (t < 1) requestAnimationFrame(tween);
+              }
+              requestAnimationFrame(tween);
+              compareIO.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.4 }
+      );
+      compareIO.observe(compareSlider);
+    }
+  }
+
+  /* ---------- Lazy-load interactive 3D roof system ---------- */
+  var roof3dCanvas = document.getElementById("roof3dCanvas");
+  var roof3dPanel = document.getElementById("roof3dPanel");
+  var roof3dLoading = document.getElementById("roof3dLoading");
+  if (roof3dCanvas && "IntersectionObserver" in window) {
+    var roof3dIO = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            roof3dIO.unobserve(entry.target);
+            try {
+              var instance = initRoof3D(roof3dCanvas, roof3dPanel);
+              if (roof3dLoading) roof3dLoading.remove();
+              if (!instance) throw new Error("WebGL unavailable");
+            } catch (err) {
+              if (roof3dLoading) {
+                roof3dLoading.textContent = "3D view isn't supported on this device.";
+              }
+            }
+          }
+        });
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -100px 0px" }
+    );
+    roof3dIO.observe(roof3dCanvas);
   }
 })();

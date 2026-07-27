@@ -168,7 +168,25 @@
     </div>
   </div>
 
-  <a href="#about" class="hero__scroll" aria-label="Scroll down"><span></span></a>
+  <a href="#roof3d" class="hero__scroll" aria-label="Scroll down"><span></span></a>
+</section>
+
+<!-- ===================== 3D ROOF SYSTEM ===================== -->
+<section class="section section--panel roof3d-section" id="roof3d">
+  <div class="container">
+    <p class="eyebrow eyebrow--center"><span class="eyebrow__dot"></span>What's Actually Up There</p>
+    <h2 class="section__title reveal">Six layers stand between<br>your family and the sky.</h2>
+
+    <div class="roof3d glass reveal">
+      <div class="roof3d__canvas" id="roof3dCanvas" role="img" aria-label="Interactive 3D diagram of a roof system, showing shingle, underlayment, decking, trusses, insulation, and drywall layers">
+        <div class="roof3d__loading" id="roof3dLoading">Loading 3D model&hellip;</div>
+      </div>
+      <div class="roof3d__panel" id="roof3dPanel">
+        <span class="roof3d__hint">Drag to rotate &middot; tap a layer to learn what it does</span>
+      </div>
+    </div>
+    <p class="roof3d__note">Class 4 impact-rated shingle is our standard on every install &mdash; not an upgrade.</p>
+  </div>
 </section>
 
 <!-- ===================== TRUST BADGES STRIP ===================== -->
@@ -325,6 +343,21 @@
   <div class="container">
     <p class="eyebrow eyebrow--center"><span class="eyebrow__dot"></span>Recent Work</p>
     <h2 class="section__title reveal">Roofs we're proud to<br>put our name on.</h2>
+
+    <div class="compare reveal" id="compareSlider">
+      <div class="compare__frame">
+        <img class="compare__img compare__img--before" src="assets/img/insurance.jpg" alt="Storm-damaged roof covered in hail impact marks before repair" loading="lazy">
+        <div class="compare__after-wrap" id="compareAfterWrap">
+          <img class="compare__img compare__img--after" src="assets/img/hero.jpg" alt="Finished Ironclad Roofing Co. shingle installation" loading="lazy">
+        </div>
+        <div class="compare__handle" id="compareHandle" tabindex="0" role="slider" aria-label="Drag to compare storm damage and finished install" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 6 3 12l5 6M16 6l5 6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="compare__label compare__label--before">STORM DAMAGE</span>
+        <span class="compare__label compare__label--after">IRONCLAD STANDARD</span>
+      </div>
+      <p class="compare__caption">Representative photos illustrating storm damage vs. our finished install standard &mdash; not the same property.</p>
+    </div>
 
     <div class="gallery-grid">
       <figure class="gallery-card gallery-card--lg reveal">
@@ -494,7 +527,18 @@
       </a>
     </div>
 
-    <form class="contact__form glass reveal" id="contactForm">
+    <form
+      class="contact__form glass reveal"
+      id="contactForm"
+      name="contact"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="contact">
+      <p class="contact__form-honeypot">
+        <label>Don't fill this out if you're human: <input name="bot-field"></label>
+      </p>
+
       <div class="form-row">
         <label>
           <span>Full name</span>
@@ -519,10 +563,10 @@
           <option>Just gathering info</option>
         </select>
       </label>
-      <button type="submit" class="btn btn--gold btn--huge btn--block">
+      <button type="submit" class="btn btn--gold btn--huge btn--block" id="contactSubmitBtn">
         <span>Schedule My Free Inspection</span>
       </button>
-      <p class="contact__form-note">No spam. No pressure. A real person calls you within 1 business hour.</p>
+      <p class="contact__form-note" id="contactFormNote">No spam. No pressure. A real person calls you within 1 business hour.</p>
     </form>
   </div>
 </section>
@@ -587,6 +631,6 @@
   <span>Call Now for a Free Inspection &mdash; (800) 555-0199</span>
 </a>
 
-<script src="js/main.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
